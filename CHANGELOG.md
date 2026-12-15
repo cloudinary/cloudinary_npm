@@ -1,3 +1,9 @@
+2.12.0 / 2026-12-15
+==================
+
+* feat: accept in-memory upload inputs (#733)
+* fix: pass invalidate option in delete_derived_resources (#745)
+
 2.11.0 / 2026-08-27
 ==================
 
