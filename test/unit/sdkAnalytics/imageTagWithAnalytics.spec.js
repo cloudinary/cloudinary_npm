@@ -115,8 +115,21 @@ describe('SDK url analytics', () => {
     });
   });
 
+  it('reuses the loaded SDK version when generating URLs', () => {
+    const readFile = sinon.spy(fs, 'readFileSync');
+    try {
+      const url = cloudinary.url('sample');
+      assert.strictEqual(url, cloudinary.url('sample', { sdkSemver: cloudinary.utils.VERSION }));
+      assert.strictEqual(url, cloudinary.url('sample'));
+      sinon.assert.neverCalledWith(readFile, path.resolve(__dirname, '../../../package.json'));
+    } finally {
+      readFile.restore();
+    }
+  });
+
   describe('when package.json is unavailable', () => {
     before(() => {
+      sinon.stub(cloudinary.utils, 'VERSION').value('');
       const enoent = new Error('ENOENT');
       enoent.code = 'ENOENT';
       sinon.stub(fs, 'readFileSync').throws(enoent);
