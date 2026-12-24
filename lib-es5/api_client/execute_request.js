@@ -76,20 +76,11 @@ function execute_request(method, params, auth, api_url, callback) {
     request_options.headers['Content-Length'] = Buffer.byteLength(query_params);
   }
   handle_response = function handle_response(res) {
-    var _config = config(),
-        _config$hide_sensitiv = _config.hide_sensitive,
-        hide_sensitive = _config$hide_sensitiv === undefined ? false : _config$hide_sensitiv;
-
-    var sanitizedOptions = _extends({}, request_options);
-
-    if (hide_sensitive === true) {
-      if ("auth" in sanitizedOptions) {
-        delete sanitizedOptions.auth;
-      }
-      if ("Authorization" in sanitizedOptions.headers) {
-        delete sanitizedOptions.headers.Authorization;
-      }
-    }
+    // Never attach credentials to errors. The agent's sockets also hold the raw Authorization header.
+    var sanitizedOptions = _extends({}, request_options, { headers: _extends({}, request_options.headers) });
+    delete sanitizedOptions.auth;
+    delete sanitizedOptions.agent;
+    delete sanitizedOptions.headers.Authorization;
 
     if (includes([200, 400, 401, 403, 404, 409, 420, 500], res.statusCode)) {
       var buffer = "";
